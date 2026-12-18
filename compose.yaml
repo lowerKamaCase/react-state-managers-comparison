@@ -1,0 +1,19 @@
+name: react-state-managers-comparison
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: comparison
+      POSTGRES_PASSWORD: comparison_local
+      POSTGRES_DB: comparison
+    ports:
+      - '127.0.0.1:5434:5432'
+    volumes:
+      - comparison_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U comparison -d comparison']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+volumes:
+  comparison_postgres:
