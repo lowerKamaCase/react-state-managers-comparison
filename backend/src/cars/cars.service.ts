@@ -1,13 +1,17 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PreparationTaskStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { EditLocksService } from '../edit-locks/edit-locks.service';
 import { CreateCarDto } from './dto/create-car.dto';
 import { QueryCarsDto } from './dto/query-cars.dto';
 import { UpdateCarDto } from './dto/update-car.dto';
 
 @Injectable()
 export class CarsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly editLocks: EditLocksService,
+  ) {}
 
   async findAll(query: QueryCarsDto) {
     const {
@@ -108,13 +112,22 @@ export class CarsService {
     return this.prisma.car.create({ data: dto });
   }
 
-  async update(id: string, dto: UpdateCarDto) {
-    await this.findOne(id);
-    return this.prisma.car.update({ where: { id }, data: dto });
+  async update(id: string, dto: UpdateCarDto, leaseToken?: string) {
+    return this.editLocks.withWriteAccess(id, leaseToken, async () => {
+      await this.findOne(id);
+      return this.prisma.car.update({ where: { id }, data: dto });
+    });
   }
 
-  async remove(id: string) {
-    await this.findOne(id);
-    await this.prisma.car.delete({ where: { id } });
+  async remove(id: string, leaseToken?: string) {
+    return this.editLocks.withWriteAccess(
+      id,
+      leaseToken,
+      async () => {
+        await this.findOne(id);
+        await this.prisma.car.delete({ where: { id } });
+      },
+      true,
+    );
   }
 }

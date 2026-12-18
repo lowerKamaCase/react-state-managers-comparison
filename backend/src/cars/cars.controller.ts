@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Headers,
   HttpCode,
   HttpStatus,
   Param,
@@ -15,6 +16,8 @@ import {
   ApiNoContentResponse,
   ApiOkResponse,
   ApiParam,
+  ApiHeader,
+  ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
 import { CarsService } from './cars.service';
@@ -49,17 +52,54 @@ export class CarsController {
   }
 
   @Patch(':id')
+  @ApiHeader({
+    name: 'X-Edit-Lock-Token',
+    required: false,
+    description:
+      'Private lease token returned by WebSocket acquire. Required while a car is locked.',
+  })
+  @ApiResponse({
+    status: 423,
+    description:
+      'Car is locked by another consumer or the token is missing/incorrect.',
+  })
+  @ApiResponse({
+    status: 409,
+    description: 'The supplied edit lease has expired or been released.',
+  })
   @ApiParam({ name: 'id', format: 'uuid' })
   @ApiOkResponse({ type: CarResponseDto })
-  update(@Param('id') id: string, @Body() dto: UpdateCarDto) {
-    return this.carsService.update(id, dto);
+  update(
+    @Param('id') id: string,
+    @Body() dto: UpdateCarDto,
+    @Headers('x-edit-lock-token') leaseToken?: string,
+  ) {
+    return this.carsService.update(id, dto, leaseToken);
   }
 
   @Delete(':id')
+  @ApiHeader({
+    name: 'X-Edit-Lock-Token',
+    required: false,
+    description:
+      'Private lease token returned by WebSocket acquire. Required while a car is locked.',
+  })
+  @ApiResponse({
+    status: 423,
+    description:
+      'Car is locked by another consumer or the token is missing/incorrect.',
+  })
+  @ApiResponse({
+    status: 409,
+    description: 'The supplied edit lease has expired or been released.',
+  })
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiParam({ name: 'id', format: 'uuid' })
   @ApiNoContentResponse()
-  remove(@Param('id') id: string) {
-    return this.carsService.remove(id);
+  remove(
+    @Param('id') id: string,
+    @Headers('x-edit-lock-token') leaseToken?: string,
+  ) {
+    return this.carsService.remove(id, leaseToken);
   }
 }

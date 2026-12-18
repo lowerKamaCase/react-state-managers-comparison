@@ -16,7 +16,8 @@
     "typecheck": "npm --prefix backend run typecheck && npm --prefix frontend run typecheck",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test:smoke": "node --test scripts/smoke.test.mjs"
+    "test:smoke": "node --test scripts/smoke.test.mjs",
+    "test:locks": "npm --prefix backend run test:locks"
   },
   "devDependencies": {
     "prettier": "3.4.2"

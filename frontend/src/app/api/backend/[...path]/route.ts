@@ -39,6 +39,8 @@ async function handle(
     const headers = new Headers();
     const contentType = request.headers.get('content-type');
     if (contentType) headers.set('content-type', contentType);
+    const editLockToken = request.headers.get('x-edit-lock-token');
+    if (editLockToken) headers.set('x-edit-lock-token', editLockToken);
     const body = request.method === 'GET' ? undefined : await request.text();
     const response = await fetch(target, {
       method: request.method,
